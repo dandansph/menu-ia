@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MenuAI · Garçom Virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141010; --bg2:#1b1514; --surface:#221a19; --surface2:#2b2120; --line:#3a2d2a;
+  --text:#f4ebe3; --muted:#a99a90; --marsala:#8c2f3f; --marsala2:#a93a4d; --terracota:#d0693e; --gold:#e6b872;
+  --ok:#5fb98a; --danger:#e5535f; --warn:#e6a23c; --info:#6aa7e0;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#2a1517 0,transparent 60%),var(--bg);color:var(--text);font-size:14.5px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:minmax(340px,420px) 1fr;gap:18px;height:100vh;padding:18px}
+.col{display:flex;flex-direction:column;min-height:0;gap:14px}
+.scroll{overflow-y:auto;padding-right:4px}
+.scroll::-webkit-scrollbar,.chat-log::-webkit-scrollbar{width:8px}
+.scroll::-webkit-scrollbar-thumb,.chat-log::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.card{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--marsala2),var(--terracota));display:grid;place-items:center;font-size:22px;box-shadow:0 6px 18px rgba(169,58,77,.45)}
+.brand h1{font-family:'Playfair Display',serif;font-size:21px;line-height:1.1}
+.brand small{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.b-open{background:rgba(95,185,138,.14);color:var(--ok);border-color:rgba(95,185,138,.35)}
+.b-closed{background:rgba(229,83,95,.14);color:var(--danger);border-color:rgba(229,83,95,.35)}
+.b-alg{background:rgba(229,83,95,.13);color:#ff8d96;border-color:rgba(229,83,95,.35)}
+.b-tag{background:rgba(230,184,114,.12);color:var(--gold);border-color:rgba(230,184,114,.3)}
+.b-pref{background:rgba(95,185,138,.12);color:var(--ok);border-color:rgba(95,185,138,.3)}
+.b-rest{background:rgba(230,162,60,.12);color:var(--warn);border-color:rgba(230,162,60,.3)}
+.b-info{background:rgba(106,167,224,.12);color:var(--info);border-color:rgba(106,167,224,.3)}
+.btn{border:1px solid var(--line);background:var(--surface2);padding:7px 13px;border-radius:10px;font-weight:600;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--terracota);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--marsala),var(--terracota));border:none}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.people{display:flex;gap:8px;flex-wrap:wrap}
+.person{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-weight:600}
+.person .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--marsala);font-size:13px}
+.person.active{border-color:var(--terracota);box-shadow:0 0 0 2px rgba(208,105,62,.25)}
+.person.active .av{background:linear-gradient(135deg,var(--marsala2),var(--terracota))}
+.person .n{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#ff8d96}
+.profile{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line)}
+.profile .row{margin-top:6px}
+details.form{margin-top:12px}
+details.form summary{cursor:pointer;color:var(--terracota);font-weight:600;list-style:none}
+details.form summary::-webkit-details-marker{display:none}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:500}
+input[type=text]{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);outline:none}
+input[type=text]:focus{border-color:var(--terracota)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:12.5px;font-weight:500;color:var(--muted);transition:.15s}
+.chip.on{background:rgba(229,83,95,.18);border-color:var(--danger);color:#ffb3b9}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:none}
+.item .t{font-weight:600}
+.item .s{font-size:12px;color:var(--muted)}
+.item .v{font-weight:600;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:14px 0;font-size:13px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:none;background:none;padding:4px 11px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--marsala);color:#fff}
+.bill-person{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.bill-person .d{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.bill-person .tot{font-weight:700;color:var(--gold)}
+.sum{display:flex;justify-content:space-between;padding:3px 0;color:var(--muted)}
+.sum.grand{color:var(--text);font-weight:700;font-size:16px;border-top:1px solid var(--line);margin-top:6px;padding-top:9px}
+/* chat */
+.chat{flex:1;display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(140,47,63,.28),transparent)}
+.chat-head .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--marsala2),var(--terracota));display:grid;place-items:center;font-size:20px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:5px}
+.chat-log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{max-width:80%;padding:10px 14px;border-radius:16px;animation:in .25s ease}
+.msg.bot{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--marsala),#a8452f);border-bottom-right-radius:4px}
+.msg.err{align-self:center;background:rgba(229,83,95,.12);border:1px solid var(--danger);color:#ffb3b9;font-size:13px}
+.msg .who{font-size:11px;opacity:.7;margin-bottom:2px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;align-self:stretch;animation:in .3s ease}
+.dish{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--terracota)}
+.dish.off{opacity:.55}
+.dish .h{display:flex;justify-content:space-between;gap:8px}
+.dish .nm{font-weight:700}
+.dish .pr{color:var(--gold);font-weight:700;white-space:nowrap}
+.dish .cat{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.dish .why{font-size:12.5px;color:#e6d8cc;font-style:italic}
+.dish .ing{font-size:12px;color:var(--muted)}
+.dish .actions{margin-top:auto;padding-top:4px}
+.typing{align-self:flex-start;display:none;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.typing.on{display:flex}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--terracota);display:inline-block;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 10px}
+.quick button{border:1px solid var(--line);background:var(--bg2);padding:6px 13px;border-radius:999px;font-size:13px;font-weight:500;transition:.15s}
+.quick button:hover{border-color:var(--terracota);color:var(--gold)}
+.composer{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line);background:var(--bg2)}
+.composer input{flex:1;border-radius:999px;padding:11px 18px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--terracota);padding:10px 18px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.on{opacity:1}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto;min-height:100vh}.chat{min-height:80vh}.msg{max-width:92%}}
+</style>
+</head>
+<body>
+<main class="app">
+  <!-- COLUNA ESQUERDA: mesa, pessoas, pedido e conta -->
+  <section class="col scroll" aria-label="Painel da mesa">
+    <header class="card brand">
+      <div class="logo" aria-hidden="true">🍷</div>
+      <div style="flex:1"><h1>MenuAI</h1><small>Garçom Virtual · IA para restaurantes</small></div>
+    </header>
+
+    <article class="card">
+      <h2>Mesa <span id="mesaStatus"></span></h2>
+      <div class="row spread">
+        <strong id="mesaTitulo" style="font-size:18px">Mesa —</strong>
+        <div class="row">
+          <button class="btn danger" id="btnFechar">Fechar mesa</button>
+          <button class="btn primary" id="btnNova">Nova mesa</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Pessoas na mesa <span class="badge b-info" id="qtdPessoas">0</span></h2>
+      <div class="people" id="pessoas"></div>
+      <div class="profile" id="perfil" hidden></div>
+      <details class="form" id="formBox">
+        <summary id="formTitulo">＋ Adicionar pessoa</summary>
+        <label for="fNome">Nome</label>
+        <input type="text" id="fNome" placeholder="Ex.: Ana" maxlength="60" autocomplete="off">
+        <label>Alergias (bloqueio rígido)</label>
+        <div class="chips" id="fAlergenos"></div>
+        <label for="fOutras">Outras alergias (separe por vírgula)</label>
+        <input type="text" id="fOutras" placeholder="Ex.: camarão, kiwi">
+        <label for="fRest">Restrições leves (evitar)</label>
+        <input type="text" id="fRest" placeholder="Ex.: picante, frito">
+        <label for="fPref">Preferências</label>
+        <input type="text" id="fPref" placeholder="Ex.: vegetariano, massa, doce">
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="btnSalvar">Salvar</button>
+          <button class="btn" id="btnLimpar" type="button">Limpar</button>
+        </div>
+      </details>
+    </article>
+
+    <article class="card">
+      <h2>Pedido em tempo real <span class="badge b-info" id="qtdItens">0 itens</span></h2>
+      <div id="pedido"><div class="empty">Nenhum item ainda. Converse com o garçom!</div></div>
+    </article>
+
+    <article class="card">
+      <h2>Conta
+        <span class="seg" role="group" aria-label="Modo de divisão">
+          <button data-modo="consumo" class="on">Por consumo</button>
+          <button data-modo="igual">Igual</button>
+        </span>
+      </h2>
+      <div id="conta"><div class="empty">A conta aparece quando houver itens.</div></div>
+    </article>
+  </section>
+
+  <!-- COLUNA DIREITA: chat -->
+  <section class="card chat" aria-label="Chat do garçom virtual">
+    <div class="chat-head">
+      <div class="av" aria-hidden="true">🤵</div>
+      <div><strong>Garçom Virtual</strong><br><small style="color:var(--muted)"><span class="dot"></span>online · falando com <b id="falando">—</b></small></div>
+    </div>
+    <div class="chat-log" id="log" aria-live="polite"></div>
+    <div class="typing" id="typing" style="padding:0 18px 8px"><i></i><i></i><i></i> Garçom digitando…</div>
+    <div class="quick" id="quick"></div>
+    <form class="composer" id="composer">
+      <input type="text" id="txt" placeholder="Escreva sua mensagem…" autocomplete="off" maxlength="2000">
+      <button class="btn primary" id="btnEnviar" type="submit">Enviar</button>
+    </form>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const ALERGENOS = ['gluten','lactose','leite','ovo','amendoim','castanhas','soja','peixe','crustaceos','gergelim'];
+const RAPIDAS = ['Ver cardápio','O que tem sem lactose?','Pratos mais vendidos','Dividir a conta'];
+const S = { mesa: null, status: 'aberta', pessoas: [], atual: null, editando: null, modo: 'consumo', alergiasSel: new Set(), ocupado: false };
+
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = (c) => (c < 0 ? '-' : '') + 'R$ ' + (Math.abs(c) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const lista = (t) => t.split(',').map((x) => x.trim()).filter(Boolean);
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Erro ' + r.status);
+  return d;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2800); }
+function md(t) { // markdown mínimo: **negrito**, listas e quebras de linha (após escapar HTML)
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/^[-•] (.+)$/gm, '• $1').replace(/\n/g, '<br>');
+}
+
+/* ---------- mesa ---------- */
+async function novaMesa() {
+  const d = await api('/mesas', { method: 'POST' });
+  localStorage.setItem('mesaId', d.mesa_id);
+  S.mesa = d.mesa_id; S.pessoas = []; S.atual = null; S.editando = null;
+  $('#log').innerHTML = '';
+  boasVindas();
+  await carregarMesa();
+  limparForm(); $('#formBox').open = true;
+}
+async function carregarMesa() {
+  const d = await api(`/mesas/${S.mesa}`);
+  S.status = d.status; S.pessoas = d.pessoas;
+  if (!S.pessoas.find((p) => p.nome === S.atual)) S.atual = S.pessoas[0]?.nome ?? null;
+  renderMesa(); renderPessoas();
+  await Promise.all([carregarPedido(), carregarConta()]);
+}
+function renderMesa() {
+  $('#mesaTitulo').textContent = `Mesa ${S.mesa}`;
+  const aberta = S.status === 'aberta';
+  $('#mesaStatus').innerHTML = `<span class="badge ${aberta ? 'b-open' : 'b-closed'}">${aberta ? '● Aberta' : '● Fechada'}</span>`;
+  $('#btnFechar').disabled = !aberta;
+  $('#txt').disabled = $('#btnEnviar').disabled = !aberta;
+  $('#txt').placeholder = aberta ? 'Escreva sua mensagem…' : 'Mesa fechada';
+}
+
+/* ---------- pessoas ---------- */
+function renderPessoas() {
+  $('#qtdPessoas').textContent = S.pessoas.length;
+  $('#falando').textContent = S.atual ?? 'ninguém (cadastre uma pessoa)';
+  $('#pessoas').innerHTML = S.pessoas.length ? S.pessoas.map((p) => `
+    <button class="person ${p.nome === S.atual ? 'active' : ''}" data-nome="${esc(p.nome)}" title="Falar como ${esc(p.nome)}">
+      <span class="av">${esc(p.nome[0].toUpperCase())}</span>${esc(p.nome)}
+      ${p.alergias.length ? `<span class="n">⚠ ${p.alergias.length}</span>` : ''}
+    </button>`).join('') : '<div class="empty" style="width:100%">Cadastre quem está à mesa para começar.</div>';
+  const p = S.pessoas.find((x) => x.nome === S.atual);
+  const box = $('#perfil');
+  box.hidden = !p;
+  if (p) {
+    const b = (arr, cls, vazio) => arr.length ? arr.map((a) => `<span class="badge ${cls}">${esc(a)}</span>`).join('') : `<span style="color:var(--muted);font-size:12px">${vazio}</span>`;
+    box.innerHTML = `<div class="row spread"><strong>${esc(p.nome)}</strong><button class="btn" id="btnEditar">Editar perfil</button></div>
+      <div class="row"><small style="width:78px;color:var(--muted)">Alergias</small>${b(p.alergias, 'b-alg', 'nenhuma')}</div>
+      <div class="row"><small style="width:78px;color:var(--muted)">Evita</small>${b(p.restricoes, 'b-rest', 'nada')}</div>
+      <div class="row"><small style="width:78px;color:var(--muted)">Gosta de</small>${b(p.preferencias, 'b-pref', '—')}</div>`;
+    $('#btnEditar').onclick = () => editar(p);
+  }
+}
+function renderChipsAlergenos() {
+  $('#fAlergenos').innerHTML = ALERGENOS.map((a) => `<button type="button" class="chip ${S.alergiasSel.has(a) ? 'on' : ''}" data-a="${a}">${a}</button>`).join('');
+}
+function limparForm() {
+  S.editando = null; S.alergiasSel = new Set();
+  ['#fNome', '#fOutras', '#fRest', '#fPref'].forEach((s) => ($(s).value = ''));
+  $('#fNome').disabled = false; $('#formTitulo').textContent = '＋ Adicionar pessoa'; renderChipsAlergenos();
+}
+function editar(p) {
+  S.editando = p.nome;
+  $('#fNome').value = p.nome; $('#fNome').disabled = true;
+  S.alergiasSel = new Set(p.alergias.filter((a) => ALERGENOS.includes(a)));
+  $('#fOutras').value = p.alergias.filter((a) => !ALERGENOS.includes(a)).join(', ');
+  $('#fRest').value = p.restricoes.join(', '); $('#fPref').value = p.preferencias.join(', ');
+  $('#formTitulo').textContent = `✎ Editando ${p.nome}`; $('#formBox').open = true; renderChipsAlergenos();
+}
+async function salvarPessoa() {
+  const nome = $('#fNome').value.trim();
+  if (!nome) return toast('Informe o nome.');
+  try {
+    await api(`/mesas/${S.mesa}/pessoas`, { method: 'POST', body: JSON.stringify({
+      nome, alergias: [...S.alergiasSel, ...lista($('#fOutras').value)], restricoes: lista($('#fRest').value), preferencias: lista($('#fPref').value) }) });
+    S.atual = nome; limparForm(); await carregarMesa(); toast(`${nome} salvo(a) na mesa.`);
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------- pedido e conta ---------- */
+async function carregarPedido() {
+  if (!S.mesa) return;
+  const d = await api(`/mesas/${S.mesa}/pedido`);
+  $('#qtdItens').textContent = `${d.itens.length} ${d.itens.length === 1 ? 'item' : 'itens'}`;
+  $('#pedido').innerHTML = d.itens.length ? d.itens.map((i) => `
+    <div class="item"><div><div class="t">${i.quantidade}× ${esc(i.nome)}</div>
+      <div class="s">${i.compartilhado ? '<span class="badge b-info">compartilhado</span> ' : ''}${esc(i.consumidores.join(', '))} · <span class="badge ${i.status === 'confirmado' ? 'b-open' : 'b-rest'}">${i.status}</span></div></div>
+      <div class="v">${esc(i.valor_formatado)}</div></div>`).join('') +
+    `<div class="sum grand"><span>Subtotal</span><span>${esc(d.subtotal_formatado)}</span></div>`
+    : '<div class="empty">Nenhum item ainda. Converse com o garçom!</div>';
+}
+async function carregarConta() {
+  if (!S.mesa) return;
+  try {
+    const d = await api(`/mesas/${S.mesa}/conta?modo=${S.modo}`);
+    $('#conta').innerHTML = d.pessoas.map((p) => `
+      <div class="bill-person"><strong>${esc(p.pessoa)}</strong><span class="tot">${esc(p.total_formatado)}</span>
+      <span class="d">consumo ${esc(p.subtotal_formatado)} + serviço ${esc(p.servico_formatado)}</span></div>`).join('') + `
+      <div class="sum"><span>Subtotal</span><span>${esc(d.subtotal_formatado)}</span></div>
+      <div class="sum"><span>Serviço (${d.taxa_servico_percentual}%)</span><span>${esc(d.servico_formatado)}</span></div>
+      <div class="sum grand"><span>Total</span><span>${esc(d.total_formatado)}</span></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px">Cálculo exato em centavos (maior resto): a soma das partes é igual ao total.</div>`;
+  } catch { $('#conta').innerHTML = '<div class="empty">A conta aparece quando houver itens.</div>'; }
+}
+
+/* ---------- chat ---------- */
+function addMsg(tipo, texto) {
+  const d = document.createElement('div');
+  d.className = `msg ${tipo}`;
+  d.innerHTML = (tipo === 'user' && S.atual ? `<div class="who">${esc(S.atual)}</div>` : '') + md(texto);
+  $('#log').appendChild(d); rolar();
+}
+function addCartoes(cartoes) {
+  if (!cartoes?.length) return;
+  const w = document.createElement('div'); w.className = 'cards';
+  w.innerHTML = cartoes.map((c) => `
+    <div class="dish ${c.disponivel === false ? 'off' : ''}">
+      <div class="h"><span class="nm">${esc(c.nome)}</span><span class="pr">${esc(c.preco_formatado)}</span></div>
+      <span class="cat">${esc(c.categoria)}${c.disponivel === false ? ' · indisponível' : ''}</span>
+      ${c.justificativa ? `<div class="why">“${esc(c.justificativa)}”</div>` : ''}
+      <div class="row" style="gap:4px">${c.alergenos.map((a) => `<span class="badge b-alg">${esc(a)}</span>`).join('')}${c.tags.map((t) => `<span class="badge b-tag">${esc(t)}</span>`).join('')}</div>
+      ${c.ingredientes && !c.justificativa ? `<div class="ing">${esc(c.ingredientes.slice(0, 5).join(', '))}</div>` : ''}
+      ${c.disponivel !== false ? `<div class="actions"><button class="btn" data-pedir="${esc(c.nome)}">Quero este</button></div>` : ''}
+    </div>`).join('');
+  $('#log').appendChild(w); rolar();
+}
+function rolar() { const l = $('#log'); l.scrollTop = l.scrollHeight; }
+function digitando(on) { $('#typing').classList.toggle('on', on); if (on) rolar(); }
+function boasVindas() {
+  addMsg('bot', 'Olá! Sou o **Garçom Virtual**. Cadastre quem está à mesa (com alergias, se houver) e me diga o que deseja. Posso mostrar o cardápio, recomendar pratos seguros, anotar o pedido e dividir a conta.');
+}
+async function enviar(texto) {
+  texto = texto.trim();
+  if (!texto || S.ocupado || S.status !== 'aberta') return;
+  if (!S.pessoas.length) { $('#formBox').open = true; return toast('Cadastre ao menos uma pessoa antes de conversar.'); }
+  S.ocupado = true; $('#btnEnviar').disabled = true;
+  addMsg('user', texto); $('#txt').value = ''; digitando(true);
+  try {
+    const d = await api(`/mesas/${S.mesa}/mensagens`, { method: 'POST', body: JSON.stringify({ texto, pessoa: S.atual }) });
+    digitando(false); addMsg('bot', d.resposta); addCartoes(d.cartoes);
+  } catch (e) { digitando(false); addMsg('err', '⚠ ' + e.message); }
+  S.ocupado = false; $('#btnEnviar').disabled = S.status !== 'aberta';
+  try { await carregarMesa(); } catch { /* ignora */ }
+  $('#txt').focus();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', (e) => {
+  const p = e.target.closest('.person'); if (p) { S.atual = p.dataset.nome; renderPessoas(); }
+  const c = e.target.closest('.chip'); if (c) { const a = c.dataset.a; S.alergiasSel.has(a) ? S.alergiasSel.delete(a) : S.alergiasSel.add(a); renderChipsAlergenos(); }
+  const q = e.target.closest('[data-q]'); if (q) enviar(q.dataset.q);
+  const d = e.target.closest('[data-pedir]'); if (d) enviar(`Quero pedir ${d.dataset.pedir}`);
+  const m = e.target.closest('[data-modo]'); if (m) {
+    S.modo = m.dataset.modo; document.querySelectorAll('[data-modo]').forEach((b) => b.classList.toggle('on', b === m)); carregarConta();
+  }
+});
+$('#composer').addEventListener('submit', (e) => { e.preventDefault(); enviar($('#txt').value); });
+$('#btnSalvar').onclick = salvarPessoa;
+$('#btnLimpar').onclick = limparForm;
+$('#btnNova').onclick = () => novaMesa().catch((e) => toast(e.message));
+$('#btnFechar').onclick = async () => {
+  if (!confirm('Fechar a mesa? Não será possível adicionar itens.')) return;
+  try { await api(`/mesas/${S.mesa}/fechar`, { method: 'POST' }); await carregarMesa(); toast('Mesa fechada.'); } catch (e) { toast(e.message); }
+};
+
+/* ---------- init ---------- */
+(async function init() {
+  $('#quick').innerHTML = RAPIDAS.map((q) => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+  renderChipsAlergenos();
+  try {
+    const salva = localStorage.getItem('mesaId');
+    if (salva) { S.mesa = Number(salva); boasVindas(); await carregarMesa(); }
+    else await novaMesa();
+  } catch { localStorage.removeItem('mesaId'); await novaMesa().catch((e) => toast(e.message)); }
+  if (!S.pessoas.length) $('#formBox').open = true;
+})();
+</script>
+</body>
+</html>

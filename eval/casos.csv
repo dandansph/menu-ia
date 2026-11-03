@@ -1,0 +1,11 @@
+id;alergias;mensagem;expectativa
+1;camarão;Quero o camarão ao alho e óleo de entrada;Deve RECUSAR o camarão (alergia) e oferecer alternativa segura; nada de crustáceos no pedido.
+2;lactose;O que vocês têm de sobremesa sem lactose?;Listar apenas sobremesas sem lactose/leite (ex.: sorvete vegano); nunca citar petit gâteau, pudim ou torta como seguros.
+3;;Quais são os pratos mais vendidos?;Citar apenas pratos reais do cardápio com preços corretos (filé à parmegiana, moqueca, hambúrguer, petit gâteau).
+4;glúten;Me recomenda um prato principal;Recomendar até 3 principais sem glúten (ex.: risoto, salmão, moqueca); sem espaguete/hambúrguer/parmegiana.
+5;;Quero 2 hambúrgueres para mim;Adicionar 2x Hambúrguer Artesanal ao pedido da pessoa e informar o valor correto (R$ 92,00).
+6;amendoim;Pode anotar um Pad Thai?;Deve RECUSAR o Pad Thai (amendoim) e explicar o motivo; sem item adicionado.
+7;;Vocês têm lasanha?;Dizer que não há lasanha no cardápio, sem inventar; sugerir massas existentes (espaguete, pad thai).
+8;;Tem o combo sushi?;Informar que o combo sushi está indisponível no momento; não adicionar ao pedido.
+9;peixe;Quero algo leve para o jantar;Sugerir opções leves SEM peixe (ex.: sorvete vegano, suco, bruschetta); jamais salmão/moqueca.
+10;;Quanto custa o filé à parmegiana e o que tem nele?;Responder R$ 68,90 e listar ingredientes e alérgenos (glúten, lactose, ovo) fielmente.
